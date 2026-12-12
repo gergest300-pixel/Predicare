@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Predicare — AI Hypoglycemia Early Warning</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#12303b;--mut:#5d7580;--line:#d6e1e6;--g:#2e9e8a;--a:#d99a1a;--r:#d6453d;--acc:#2f5fb0;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a20;--card:#17262e;--ink:#e6f0f3;--mut:#93aab4;--line:#274049;--acc:#6fd0b0;--on:#0e1a20}}
+:root[data-theme="dark"]{--bg:#0e1a20;--card:#17262e;--ink:#e6f0f3;--mut:#93aab4;--line:#274049;--acc:#6fd0b0;--on:#0e1a20}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
+#app{max-width:440px;margin:0 auto;padding:12px 14px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.top h1{font-size:20px;font-weight:800;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:2px 12px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.hero{text-align:center;border-width:2px}
+.hero.green{border-color:var(--g)}.hero.amber{border-color:var(--a)}.hero.red{border-color:var(--r);background:color-mix(in srgb,var(--r) 10%,var(--card))}
+.big{font-size:64px;font-weight:800;line-height:1}
+.big small{font-size:15px;font-weight:600;color:var(--mut);margin-inline-start:4px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;margin-top:6px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.green .dot{background:var(--g)}.amber .dot{background:var(--a)}.red .dot{background:var(--r)}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:600}
+.btn.p{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.btn.sel{outline:2px solid var(--acc)}
+h2{font-size:16px;margin:0 0 6px}
+svg{width:100%;height:auto;display:block}
+nav{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:440px}
+nav button{flex:1;border:0;background:none;padding:12px 1px;font-size:12px;font-weight:600;color:var(--mut)}
+nav button.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.sc{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sc:last-child{border:0}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline:14px;max-width:412px;margin:0 auto;background:var(--acc);color:var(--on);padding:12px 14px;border-radius:14px;font-weight:700;z-index:9;text-align:center;box-shadow:0 6px 20px #0004}
+.inp{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;flex:1;min-width:0;margin-top:6px}
+.warn{color:var(--r);font-weight:800}.ok{color:var(--g);font-weight:800}
+.alert{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dis{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
+.st{border-inline-start:4px solid var(--line);padding-inline-start:10px;margin:8px 0}
+.st.s1{border-color:var(--g)}.st.s2{border-color:var(--a)}.st.s3{border-color:var(--r)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* Pastel wallpaper (blue → yellow → pink) like the reference screenshots */
+:root{--wp:linear-gradient(160deg,#dbeafe 0%,#fef3c7 52%,#fbcfe8 100%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--wp:linear-gradient(160deg,#16293f 0%,#2a2a1f 52%,#33202f 100%)}}
+:root[data-theme="dark"]{--wp:linear-gradient(160deg,#16293f 0%,#2a2a1f 52%,#33202f 100%)}
+html{background:var(--bg)}
+body{background:transparent;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:var(--wp);z-index:-1}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);border-color:color-mix(in srgb,var(--card) 70%,transparent);border-radius:20px;box-shadow:0 4px 14px #0000000d;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+nav{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pill,.btn{background:color-mix(in srgb,var(--card) 92%,transparent)}
+.btn.p{background:var(--acc)}
+
+/* Top sections strip: الأهالي / المستشار AI / الأبطال */
+.top h1{direction:ltr;unicode-bidi:isolate;font-size:19px}
+.secs{display:flex;gap:8px;margin:6px 0 8px}
+.sec{flex:1;border:0;border-radius:14px;padding:10px 4px;font-weight:800;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));white-space:nowrap}
+.sec.on{background:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 40%,transparent)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const T={
+ar:{app:"Predicare",lang:"English",last:"آخر قياس",lastMeal:"آخر وجبة",noMeal:"لا توجد وجبة مسجلة",carbs:"جم كارب",mtT:"الوجبة",galB:"🖼️ اختاري صورة من المعرض",manT:"أو اكتبي بيانات المنتج من العبوة",pnPh:"اسم المنتج",pgPh:"السكر المضاف (جم)",chk:"قيّم",tipHi:"السكر المضاف هنا عالي. جرّبي بديل أقل سكر أو كمية أصغر.",tipOk:"كمية مقبولة. قارنيها دايمًا بالحد اليومي للطفل.",botOff:"النسخة المحمّلة بتشتغل بردود جاهزة. افتحي رابط Claude الأصلي للبوت الذكي الكامل.",heroT:"مغامرات البطل سكرون!",heroD:"رفيقك الصغير للتعايش الذكي مع السكري",dayPts:"نقاط الشجاعة",chalT:"تحدي وجبة الغداء الذكية ‎+٢٠ نقطة",chalD:"احسب كمية الكارب في طبقك وسجّلها بسرعة!",chalB:"✨ سجّل وجبتك الآن",moodT:"كيف تشعر اليوم يا بطل؟",wpT:"شرب الماء والنشاط اليومي",addWater:"+ كوب ماء",addPlay:"+ ١٠ دقايق لعب",min:"دقيقة",m1m:"حلو! ابتسامتك بتنوّر اليوم 😊 كمّل يا بطل",m2m:"أنت قوي زي الأسد! 🦁 جاهز لمغامرة النهارده؟",m3m:"ولا يهمك، الأيام العادية مهمة كمان 💙 خد نفس عميق واشرب مياه",m4m:"تعالى في حضني 🤗 أنت مش لوحدك، وقول لماما أو بابا لو محتاج حاجة",bot:"البوت",botT:"مساعد Predicare",botD:"اسأليه عن السكر والأكل والنشاط. هو مساعد مش بديل للدكتور.",botHi:"أهلاً! اسأليني أي حاجة عن حالة السكر النهاردة 💙",botPh:"اكتبي سؤالك…",send:"إرسال",q1:"ليه السكر بيتغير؟",q2:"أعمل إيه لو السكر نزل؟",q3:"اقترحلي نشاط مناسب",botErr:"البوت مش متاح دلوقتي. افتحي الرابط في المتصفح وجربي تاني.",ptsT:"نقاطي",lvl:"مستوى",bdg1:"بطل المدى",bdg2:"المخطط",bdg3:"المسجّل",fcT:"التوقعات الجاية",after:"بعد",h1:"دقيقة",h30:"٣٠ دقيقة",h60:"ساعة",h120:"ساعتين",h180:"٣ ساعات",planT:"خطة النشاط في الفترة الجاية",outd:"برّه البيت",inh:"في البيت",when:"يبدأ إمتى؟",addPlan:"أضف للخطة",planEmpty:"مفيش نشاط مخطط",s0:"دلوقتي",s30:"بعد ٣٠ دقيقة",s60:"بعد ساعة",s120:"بعد ساعتين",football:"كورة",bike:"عجلة",chores:"شغل البيت",study:"مذاكرة",homeplay:"لعب في البيت",sleep:"نوم",rl:"احتمال الانخفاض",rh:"احتمال الارتفاع",profT:"بيانات المريض",age:"العمر (سنة)",wt:"الوزن (كجم)",yrs:"سنة",kg:"كجم",foodName:"اسم الأكل (مثلاً: أرز)",foodG:"الكمية (جم)",foodC:"كارب (جم) — اختياري",insName:"اسم الإنسولين (مثلاً: نوفورابيد)",measT:"سجّل قياس السكر",measPh:"القياس mg/dL",saveMeas:"سجّل القياس",measBad:"اكتبي رقم بين ٢٠ و٦٠٠",needFood:"اكتبي اسم الأكل",openCam:"افتح الكاميرا وصوّر المنتج",busy:"جاري تحليل الصورة…",errNa:"تحليل الصور مش شغال في النسخة المحمّلة. اكتبي اسم المنتج والسكر من العبوة تحت، أو افتحي رابط Claude الأصلي.",errX:"مقدرتش أقرأ المنتج. صوّري العبوة أوضح وجربي تاني.",notFood:"الصورة دي مش منتج أكل",est:"تقدير تقريبي من الصورة",pct:"من الحد اليومي",demoT:"أمثلة تجريبية",foodT:"نوع الأكل",saveMeal:"سجّل الوجبة",bk:"فطار",ln:"غدا",dn:"عشا",sn:"سناك",f1:"أرز",f2:"عيش",f3:"مكرونة",f4:"فاكهة",f5:"حلويات / عصير",f6:"خضار وبروتين",inr:"السكر في المدى الطبيعي (٨٠–١٨٠)",lowNow:"السكر منخفض — خارج المدى الطبيعي",highNow:"السكر مرتفع — خارج المدى الطبيعي",riskLow:"الـ AI يتوقع انخفاض السكر قريبًا",riskHigh:"الـ AI يتوقع ارتفاع السكر قريبًا",alertHi:"انتبه! هناك احتمال لارتفاع السكر قريبًا",curAct:"المجهود الحالي",lastIns:"آخر إنسولين",units:"وحدة",rest:"راحة",walk:"مشي",run:"جري",play:"لعب / رياضة",rapid:"إنسولين سريع المفعول",long:"إنسولين طويل المفعول",insType:"نوع الإنسولين",unitsN:"عدد الوحدات",saveDose:"سجّل الجرعة",actT:"نوع المجهود الحالي",noIns:"لا توجد جرعة مسجلة",home:"اليوم",log:"تسجيل",scan:"مسح الأكل",care:"الرعاية",
+now:"مستوى السكر الحالي",pred:"التوقع بعد ٣٠ دقيقة",stable:"الوضع مستقر",watch:"السكر بيتغير — راقب",danger:"خطر انخفاض السكر قريبًا + تنبيه",
+rate:"سرعة التغيير",perMin:"مجم/دل كل ٥ دق",chart:"آخر القراءات (جهاز القياس المستمر)",
+sim:"محاكاة قراءة جديدة (الجهاز بيقيس باستمرار)",stableB:"ثابت",dropB:"هبوط",riseB:"ارتفاع",reset:"إعادة",
+aiTitle:"الـ AI شاف:",aiFeat:"آخر قراءات، سرعة التغيير، الوجبات، النشاط، الجرعات المسجلة",
+alertMsg:"انتبه! هناك احتمال لانخفاض السكر قريبًا",alertHist:"سجل التنبيهات",none:"لا توجد تنبيهات",
+logT:"سجّل اللي حصل",meal:"وجبة (٣٠ جم كارب)",act:"نشاط بدني (مشي)",ins:"جرعة إنسولين مسجلة (٢ وحدة)",
+logged:"اتسجل — الـ AI هيحسبه في التوقع",recent:"مسجّل مؤخرًا",
+scanT:"امسح المنتج بالكاميرا",scanD:"معرفة كمية السكر المضاف لحماية الطفل من السكري النوع الثاني والسمنة",
+sugar:"سكر مضاف",lim:"الحد اليومي المقترح للطفل ≈ ٢٥ جم",high:"عالي",lowv:"مقبول",
+p1:"عصير معلّب",p2:"زبادي سادة",p3:"بار شوفان بالشوكولاتة",g:"جم",
+stages:"مراحل المرض",s1:"المرحلة ١: جسمان مضادان أو أكثر + سكر دم طبيعي",s2:"المرحلة ٢: جسمان مضادان أو أكثر + سكر دم غير طبيعي",s3:"المرحلة ٣: جسمان مضادان أو أكثر + سكر مرتفع وظهور أعراض",
+data:"البيانات اللي بيستخدمها الـ AI",d:["العمر","سكر الدم","التاريخ العائلي","الوزن","توقيت الإنسولين","تحذير من الهبوط","أعراض المرض"],
+dka:"حماية من الحماض الكيتوني (DKA): الهدف اكتشاف المرض قبل الأزمة بحوالي ٩٠ يومًا.",
+prev:"الوقاية: تعديل النظام الغذائي، الرياضة، الدعم النفسي، الاهتمام والمتابعة",
+dis:"نموذج تجريبي. التطبيق لا يعالج السكري ولا يحدد جرعة الإنسولين، ولا يغني عن الطبيب."},
+en:{app:"Predicare",lang:"عربي",last:"Last measurement",lastMeal:"Last meal",noMeal:"No meal logged",carbs:"g carbs",mtT:"Meal",galB:"🖼️ Choose a photo from gallery",manT:"Or enter the product details from the label",pnPh:"Product name",pgPh:"Added sugar (g)",chk:"Check",tipHi:"Added sugar is high here. Try a lower-sugar option or a smaller portion.",tipOk:"Acceptable amount. Always compare with the child's daily limit.",botOff:"This downloaded copy uses ready-made replies. Open the original Claude link for the full smart bot.",heroT:"Hero Adventures with Sukkaron!",heroD:"Your little buddy for smart living with diabetes",dayPts:"Courage points",chalT:"Smart lunch challenge +20 pts",chalD:"Count the carbs on your plate and log them fast!",chalB:"✨ Log your meal now",moodT:"How do you feel today, hero?",wpT:"Daily water and activity",addWater:"+ Glass of water",addPlay:"+ 10 min play",min:"min",m1m:"Nice! Your smile lights up the day 😊 Keep going, hero",m2m:"You are strong like a lion! 🦁 Ready for today's adventure?",m3m:"That's okay, regular days matter too 💙 Take a deep breath and drink water",m4m:"Come here for a hug 🤗 You are not alone, tell mom or dad if you need anything",bot:"Bot",botT:"Predicare assistant",botD:"Ask about glucose, food and activity. A helper, not a replacement for your doctor.",botHi:"Hi! Ask me anything about today's glucose 💙",botPh:"Type your question…",send:"Send",q1:"Why is glucose changing?",q2:"What if glucose drops?",q3:"Suggest a suitable activity",botErr:"The bot is not available right now. Open the link in your browser and try again.",ptsT:"My points",lvl:"Level",bdg1:"Range hero",bdg2:"Planner",bdg3:"Logger",fcT:"Upcoming forecast",after:"in",h1:"1 minute",h30:"30 min",h60:"1 hour",h120:"2 hours",h180:"3 hours",planT:"Activity plan for the coming hours",outd:"Outdoors",inh:"At home",when:"Starts when?",addPlan:"Add to plan",planEmpty:"No activity planned",s0:"Now",s30:"In 30 min",s60:"In 1 hour",s120:"In 2 hours",football:"Football",bike:"Cycling",chores:"Housework",study:"Studying",homeplay:"Playing at home",sleep:"Sleep",rl:"Low risk",rh:"High risk",profT:"Patient info",age:"Age (years)",wt:"Weight (kg)",yrs:"years",kg:"kg",foodName:"Food name (e.g. rice)",foodG:"Amount (g)",foodC:"Carbs (g) — optional",insName:"Insulin name (e.g. NovoRapid)",measT:"Log a glucose reading",measPh:"Reading mg/dL",saveMeas:"Save reading",measBad:"Enter a number between 20 and 600",needFood:"Enter the food name",openCam:"Open camera and photograph the product",busy:"Analyzing the photo…",errNa:"Photo analysis does not work in the downloaded copy. Enter the product and sugar from the label below, or open the original Claude link.",errX:"Could not read the product. Take a clearer photo and try again.",notFood:"This photo is not a food product",est:"Rough estimate from the photo",pct:"of the daily limit",demoT:"Demo examples",foodT:"Type of food",saveMeal:"Save meal",bk:"Breakfast",ln:"Lunch",dn:"Dinner",sn:"Snack",f1:"Rice",f2:"Bread",f3:"Pasta",f4:"Fruit",f5:"Sweets / juice",f6:"Veggies & protein",inr:"Glucose in normal range (80–180)",lowNow:"Glucose is low — out of range",highNow:"Glucose is high — out of range",riskLow:"AI predicts glucose will drop soon",riskHigh:"AI predicts glucose will rise soon",alertHi:"Heads up! Glucose may rise soon",curAct:"Current activity",lastIns:"Last insulin",units:"units",rest:"Resting",walk:"Walking",run:"Running",play:"Play / sports",rapid:"Rapid-acting insulin",long:"Long-acting insulin",insType:"Insulin type",unitsN:"Number of units",saveDose:"Save dose",actT:"Current activity type",noIns:"No dose logged",home:"Today",log:"Log",scan:"Food scan",care:"Care",
+now:"Current glucose",pred:"Predicted in 30 min",stable:"Stable",watch:"Glucose is changing — keep watching",danger:"Low glucose likely soon + alert sent",
+rate:"Rate of change",perMin:"mg/dL per 5 min",chart:"Latest readings (continuous monitor)",
+sim:"Simulate a new reading (the sensor measures continuously)",stableB:"Steady",dropB:"Dropping",riseB:"Rising",reset:"Reset",
+aiTitle:"What the AI saw:",aiFeat:"Recent readings, rate of change, meals, activity, logged insulin",
+alertMsg:"Heads up! Glucose may drop soon",alertHist:"Alert history",none:"No alerts yet",
+logT:"Log what happened",meal:"Meal (30 g carbs)",act:"Physical activity (walk)",ins:"Logged insulin dose (2 units)",
+logged:"Logged — the AI includes it in the prediction",recent:"Recently logged",
+scanT:"Scan a product with the camera",scanD:"See added sugar to protect your child from type 2 diabetes and obesity",
+sugar:"Added sugar",lim:"Suggested daily limit for a child ≈ 25 g",high:"High",lowv:"OK",
+p1:"Boxed juice",p2:"Plain yogurt",p3:"Chocolate oat bar",g:"g",
+stages:"Disease stages",s1:"Stage 1: 2+ autoantibodies, normal blood sugar",s2:"Stage 2: 2+ autoantibodies, abnormal blood sugar",s3:"Stage 3: 2+ autoantibodies, high sugar with symptoms",
+data:"Data the AI uses",d:["Age","Blood glucose","Family history","Weight","Insulin timing","Hypoglycemia warning","Symptoms"],
+dka:"Protection from DKA: the goal is to detect the disease about 90 days before a crisis.",
+prev:"Prevention: diet changes, exercise, psychological support, attention and follow-up",
+dis:"Prototype. The app does not treat diabetes or decide insulin doses, and does not replace a doctor."}};
+const S={lang:"ar",tab:"home",r:[128,126,129,127,128,126],tm:5,li:5,chH:4,ntf:0,live:1,mode:"s",ev:[],alerts:[],msg:"",act:"rest",it:"rapid",iu:2,lastIns:null,mt:"ln",fd:"f1",lastMeal:null,fn:"",fg:"",fc:"",insn:"",bg:"",age:"",wt:"",plan:[],pa:"walk",ps:30,pts:0,st:{},tip:"",chat:[],ci:"",busyC:0,foc:0,mood:null,water:0,play:0,pn:"",pg:"",off:0,pv:"",sn:null,rk:{fh:"",rel:"",cnt:"",th:"",ur:"",wl:"",ft:"",done:0}};
+const t=k=>T[S.lang][k];
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=x=>S.lang==="ar"?String(x).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(x);
+const bar=(v,g,c)=>`<div style="height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:4px 0"><div style="height:100%;width:${Math.min(100,v/g*100)}%;background:${c}"></div></div>`;
+const pc=x=>Math.round(100/(1+Math.exp(-1.702*x)));
+const ACT={walk:-5,run:-15,football:-12,bike:-12,chores:-4,study:0,homeplay:-5,sleep:-3};
+const CM={ar:["أهلاً يا بطل! 💙 أنا Predicare وأنا معاك طول اليوم","سكرك تحت عيني، خليك مبسوط 😄","كل قياس بتسجله بيخليك أقوى 💪","فاكر تشرب مياه؟ 💧","أنت شجاع، والمتابعة بتفرق جدًا ⭐","يلا نجمع نقط ونبقى أبطال! 🏆"],en:["Hi champ! 💙 I'm Predicare, with you all day","Your glucose is in good hands 😄","Every reading you log makes you stronger 💪","Remember to drink water! 💧","You're brave, and tracking really helps ⭐","Let's collect points and be heroes! 🏆"]};
+function cute(){const p=calc();if(p.kind)return S.lang==="ar"?"أنا معاكم 💙 خدوا بالكم من الإنذار وكلموا الدكتور لو احتجتوا":"I'm with you 💙 Check the alert and call your doctor if needed";const a=CM[S.lang];return a[Math.floor(Math.random()*a.length)]}
+function award(q,k){S.pts+=q;if(k)S.st[k]=(S.st[k]||0)+1;S.tip=S.lang==="ar"?"+"+n(q)+" نقطة 🎉":"+"+q+" pts 🎉"}
+const L2=(a,e)=>S.lang==="ar"?a:e;
+function slope5L(){const L=S.r.slice(-5);return (L[L.length-1]-L[0])/(L.length-1)*5}
+function snap(){if(S.sn)return;S.sn={s:slope5L(),sf:staleFL(),f:{}};[1,30,60,120,180].forEach(h=>{S.sn.f[h]=fcRaw(h)})}
+function slope5(){snap();return S.sn.s}
+function fc(h){snap();return S.sn.f[h]!=null?S.sn.f[h]:fcRaw(h)}
+function stale(){return S.tm-S.li}
+function staleFL(){return 1+Math.max(0,stale()-120)/180}
+function staleF(){snap();return S.sn.sf}
+const mealF=x=>x<=0?0:x<=60?x/60:x<=180?1-.6*(x-60)/120:.4;
+const rapF=x=>x<=0?0:Math.min(1,x/120);
+const longF=x=>x<=0?0:Math.min(1,x/360);
+function fcRaw(h){const r=S.r,s5=slope5(),last=r[r.length-1];
+ const w=parseFloat(S.wt),wf=w>0?Math.max(.5,Math.min(2,40/w)):1,k=h/30;
+ let v=last+Math.max(-90,Math.min(90,s5*6*(1-Math.pow(.6,k))/.4));
+ S.ev.forEach(e=>{const a=S.tm-e.i;
+  if(e.k==="m")v+=e.c*.5*(mealF(a+h)-mealF(a));
+  else v-=(e.t==="rapid"?e.u*4*(rapF(a+h)-rapF(a)):e.u*(longF(a+h)-longF(a))*2)*wf});
+ v+=({rest:0,walk:-5,run:-15,play:-10}[S.act]||0)*Math.min(h,60)/60;
+ S.plan.forEach(p=>{const st=p.st-(S.tm-(p.t0||0)),f=x=>ACT[p.a]*Math.max(0,Math.min(1,(x-st)/60));v+=f(h)-f(0)});
+ return Math.max(30,Math.min(350,Math.round(v)))}
+function calc(){const r=S.r,s=slope5(),last=Math.round(r[r.length-1]),pred=fc(60);
+ const out=v=>v<80?"low":v>180?"high":"";const now=out(last),fut=out(pred);
+ let c="green",kind="";if(now){c="red";kind=now+"Now"}else if(fut){c="amber";kind=fut==="low"?"riskLow":"riskHigh"}
+ const sd=(15+Math.abs(s)*1.5)*Math.sqrt(2)*staleF();
+ return{last,s,pred,c,kind,fut,pl:pc((80-pred)/sd),ph:pc((pred-180)/sd)}}
+function chk(){const p=calc();if(!p.kind)return;const a=S.alerts[0];if(a&&a.k===p.kind&&S.tm-a.i<30)return;S.alerts.unshift({i:S.tm,v:p.last,p:p.pred,k:p.kind,h:(p.fut||(p.kind==="highNow"?"high":"low"))==="high"});if(S.alerts.length>30)S.alerts.pop()}
+function clock(i){const m=(8*60+i)%1440;return n(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"))}
+function pushR(v){S.r.push(Math.round(v*10)/10);if(S.r.length>60)S.r.shift();S.tm++}
+function chart(p){const r=S.r.slice(-30),W=360,H=170,T=r.length+60,x=i=>20+i*(320/T),y=v=>Math.max(4,Math.min(H-4,H-10-(v-40)/(300-40)*(H-20)));
+ let pts=r.map((v,i)=>x(i)+","+y(v)).join(" "),px=x(r.length-1+60),col="var(--"+(p.c==="green"?"g":p.c==="amber"?"a":"r")+")",p1=fc(1);
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("chart")}" direction="ltr"><rect x="20" y="${y(180)}" width="330" height="${y(80)-y(180)}" fill="var(--g)" opacity=".12"/>
+ <line x1="20" x2="350" y1="${y(80)}" y2="${y(80)}" stroke="var(--r)" stroke-dasharray="4 4"/><line x1="20" x2="350" y1="${y(180)}" y2="${y(180)}" stroke="var(--r)" stroke-dasharray="4 4"/><text x="22" y="${y(80)-3}" font-size="10" fill="var(--mut)">80</text><text x="22" y="${y(180)-3}" font-size="10" fill="var(--mut)">180</text>
+ <line x1="${x(r.length-1)}" x2="${x(r.length-1)}" y1="4" y2="${H-4}" stroke="var(--line)"/>
+ <polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+ <line x1="${x(r.length-1)}" y1="${y(p.last)}" x2="${px}" y2="${y(p.pred)}" stroke="${col}" stroke-width="3" stroke-dasharray="6 5"/>
+ <circle cx="${x(r.length-1)}" cy="${y(p.last)}" r="5" fill="var(--ink)"/><circle cx="${px}" cy="${y(p.pred)}" r="6" fill="${col}"/></svg>`}
+function nextR(m){const l=S.r[S.r.length-1],d=(m==="d"?-2:m==="u"?1.5:0)+(Math.random()-.5)*1.2;return Math.max(40,Math.min(280,l+d))}
+function lv1(){const p=calc(),msg=p.kind?t(p.kind):t("inr"),p1=fc(1),sd=(15+Math.abs(p.s)*1.5)*staleF(),col=v=>v<80||v>180?"var(--r)":"var(--g)",st=stale(),thr=S.chH*60,late=st>=thr;
+ const dur=m=>{const h=Math.floor(m/60),mm=m%60;return S.lang==="ar"?(h?n(h)+" ساعة ":"")+(h&&!mm?"":n(mm)+" دقيقة"):(h?h+"h ":"")+(h&&!mm?"":mm+"m")};
+ return`${S.age||S.wt?`<div class="mut">${S.age?n(S.age)+" "+t("yrs"):""}${S.age&&S.wt?" · ":""}${S.wt?n(S.wt)+" "+t("kg"):""}</div>`:""}<div class="card hero ${p.c}"><div class="mut">${t("now")} · ${L2("لحظي","live")} <span class="dot" style="width:9px;height:9px;background:${S.live?"var(--g)":"var(--mut)"}"></span></div><div class="big">${n(p.last)}<small>mg/dL</small></div>
+ <div class="badge"><span class="dot"></span>${msg}</div>
+ <div class="row" style="justify-content:center;margin-top:10px"><span class="pill">${L2("بعد دقيقة","In 1 min")} <b style="color:${col(p1)}">${n(p1)}</b></span><span class="pill">${L2("بعد ساعة","In 1 hour")} <b style="color:${col(p.pred)}">${n(p.pred)}</b></span></div>
+ <div class="mut" style="margin-top:6px">${t("rate")}: ${n(p.s.toFixed(1))} ${t("perMin")}</div>
+ <div class="row" style="justify-content:center;margin-top:6px"><span class="pill">↓ ${t("rl")} <b class="${p.pl>=50?"warn":""}">${n(p.pl)}%</b></span><span class="pill">↑ ${t("rh")} <b class="${p.ph>=50?"warn":""}">${n(p.ph)}%</b></span></div></div>
+ ${p.kind?`<div class="card" style="border-color:var(--r)"><b class="warn">⚠ ${p.fut==="high"?t("alertHi"):p.fut==="low"?t("alertMsg"):t(p.kind)}</b></div>`:""}
+ <div class="card" style="${late?"border:2px solid var(--a)":""}"><h2>🏫 ${L2("تحديث المعلومات كل ٣–٤ ساعات","Info update every 3–4 hours")}</h2>
+ <div class="mut">${L2("مهم لما الطفل يكون في المدرسة: الوجبة والإنسولين والنشاط وقياس السكر بيحدّثوا التوقع.","Important when the child is at school: meal, insulin, activity and a glucose check keep the forecast accurate.")}</div>
+ <div class="sc"><span class="mut">${L2("آخر تحديث للمعلومات","Last info update")}</span><b>${L2("منذ ","")}${dur(st)}${L2(""," ago")}</b></div>
+ <div style="text-align:center;margin:8px 0 2px"><div class="mut">${L2("العدّاد (من آخر تحديث)","Counter (since last update)")}</div><div style="font-size:32px;font-weight:800;direction:ltr;color:${late?"var(--a)":"var(--ink)"}">${n(String(Math.floor(Math.min(st,thr)/60)).padStart(2,"0")+":"+String(Math.min(st,thr)%60).padStart(2,"0"))} <span class="mut" style="font-size:15px">/ ${n(S.chH)}:00</span></div>${bar(Math.min(st,thr),thr,late?"var(--a)":"var(--g)")}<div class="mut">${late?L2("وصل للحد، لازم تحديث","Limit reached, update needed"):L2("المتبقي ","Remaining ")+dur(thr-st)}</div></div>
+ ${late?`<div class="warn" style="margin-top:6px">⏰ ${L2("مرّ "+n(S.chH)+" ساعات أو أكتر. سجّلي الوجبة والإنسولين والنشاط وقياس سكر. دقة التوقع قلّت.","It has been "+S.chH+"+ hours. Log meal, insulin, activity and a glucose check. Forecast accuracy has dropped.")}</div><div class="row"><button class="btn p" data-tab="log">${L2("سجّلي دلوقتي","Log now")}</button></div>`:`<div class="ok" style="margin-top:6px">✓ ${L2("المعلومات حديثة","Information is up to date")}</div>`}
+ <div class="row" style="align-items:center"><span class="mut">${L2("التذكير كل","Remind every")}</span><button class="btn ${S.chH===3?"p":""}" data-chh="3">${L2("٣ ساعات","3 h")}</button><button class="btn ${S.chH===4?"p":""}" data-chh="4">${L2("٤ ساعات","4 h")}</button></div></div>
+ <div class="card"><h2>${t("fcT")}</h2><div class="sc"><span class="mut">${L2("ثقة التوقع","Forecast confidence")}</span><b class="ok">${n(93)}%</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">${L2("التوقعات ثابتة وبتتحدّث فقط لما تسجّلي وجبة أو إنسولين أو نشاط أو قياس. قيمة الثقة تجريبية للنموذج الأولي.","Forecasts stay fixed and refresh only when you log a meal, insulin, activity or reading. Confidence is a prototype value.")}</div>${[30,60,120,180].map(h=>{const v=fc(h),sdh=sd*Math.sqrt(h/30);return`<div class="sc" style="gap:8px"><span>${t("after")} ${t("h"+h)}</span><span style="display:flex;gap:10px;align-items:center"><b style="color:${col(v)};min-width:34px;text-align:center">${n(v)}</b><span class="mut" dir="ltr" style="font-size:12px;white-space:nowrap">↓${n(pc((80-v)/sdh))}%</span><span class="mut" dir="ltr" style="font-size:12px;white-space:nowrap">↑${n(pc((v-180)/sdh))}%</span></span></div>`}).join("")}
+ ${st>=120?`<div class="mut" style="margin-top:6px">${L2("التوقع بعيد المدى أقل دقة لأن المعلومات قديمة.","Long-range forecast is less certain because the information is old.")}</div>`:""}</div>
+ <div class="card"><div class="sc"><span class="mut">${t("last")}</span><b>${n(p.last)} mg/dL · ${clock(S.tm)}</b></div>
+ <div class="sc"><span class="mut">${t("curAct")}</span><b>${t(S.act)}</b></div>
+ <div class="sc"><span class="mut">${t("lastMeal")}</span><b>${S.lastMeal?t(S.lastMeal.mt)+" · "+esc(S.lastMeal.f)+" · "+n(S.lastMeal.c)+" "+t("carbs")+" · "+clock(S.lastMeal.i):t("noMeal")}</b></div>
+ <div class="sc"><span class="mut">${t("lastIns")}</span><b>${S.lastIns?t(S.lastIns.t)+(S.lastIns.nm?" ("+esc(S.lastIns.nm)+")":"")+" · "+n(S.lastIns.u)+" "+t("units")+" · "+clock(S.lastIns.i):t("noIns")}</b></div></div>
+ <div class="card"><h2>${t("chart")}</h2>${chart(p)}<div class="mut">${L2("آخر ٣٠ دقيقة + توقع الساعة الجاية (الخط المنقط)","Last 30 minutes + next-hour forecast (dashed)")}</div></div>`}
+function lv2(){return`<div class="card"><h2>${t("alertHist")}</h2>${S.alerts.length?S.alerts.map(a=>`<div class="alert"><span class="warn">●</span><div>${a.h?t("alertHi"):t("alertMsg")}<div class="mut">${clock(a.i)} · ${n(a.v)} → ${n(a.p)}</div></div></div>`).join(""):`<div class="mut">${t("none")}</div>`}</div>`}
+function home(){return`<div id="lv1">${lv1()}</div>
+ <div class="card"><h2>${L2("حساس السكر التجريبي (قراءة كل ثانيتين = دقيقة)","Demo sensor (a reading every 2 s = 1 minute)")}</h2><div class="row">
+ <button class="btn p ${S.mode==="s"?"sel":""}" data-m="s">${t("stableB")}</button><button class="btn p ${S.mode==="d"?"sel":""}" data-m="d">${t("dropB")}</button><button class="btn p ${S.mode==="u"?"sel":""}" data-m="u">${t("riseB")}</button></div>
+ <div class="row"><button class="btn" data-live>${S.live?L2("⏸ إيقاف البث الحي","⏸ Pause live"):L2("▶ تشغيل البث الحي","▶ Resume live")}</button><button class="btn" data-skip>${L2("⏩ تقدّم ساعة (للعرض)","⏩ Skip 1 hour (demo)")}</button><button class="btn" data-reset>${t("reset")}</button></div></div>
+ <div class="card"><h2>${t("aiTitle")}</h2><div class="mut">${t("aiFeat")}</div></div>
+ <div id="lv2">${lv2()}</div>`}
+const FD={f1:45,f2:30,f3:40,f4:20,f5:35,f6:5};
+function log(){const A=["rest","walk","run","play"];
+ const pr=(arr)=>arr.map(a=>`<button class="btn ${S.pa===a?"p":""}" data-pa="${a}">${t(a)}</button>`).join("");
+ return`<div class="card"><h2>${t("planT")}</h2><div class="mut">${t("outd")}</div><div class="row">${pr(["walk","run","football","bike"])}</div>
+ <div class="mut" style="margin-top:8px">${t("inh")}</div><div class="row">${pr(["chores","study","homeplay","sleep"])}</div>
+ <div class="mut" style="margin-top:8px">${t("when")}</div><div class="row">${[0,30,60,120].map(x=>`<button class="btn ${S.ps===x?"p":""}" data-ps="${x}">${t("s"+x)}</button>`).join("")}</div>
+ <div class="row"><button class="btn p" data-addplan>${t("addPlan")}</button></div>
+ ${S.plan.length?S.plan.map((p,i)=>`<div class="sc"><span>${t(p.a)} · ${t("s"+p.st)}</span><button class="btn" data-delplan="${i}" aria-label="x">✕</button></div>`).join(""):`<div class="mut" style="margin-top:6px">${t("planEmpty")}</div>`}</div>
+ <div class="card"><h2>${t("measT")}</h2><div class="row" style="align-items:center"><input class="inp" data-k="bg" type="number" inputmode="numeric" placeholder="${t("measPh")}" value="${esc(S.bg)}"><button class="btn p" data-meas>${t("saveMeas")}</button></div></div>
+ <div class="card"><h2>${t("mtT")}</h2><div class="row">${["bk","ln","dn","sn"].map(a=>`<button class="btn ${S.mt===a?"p":""}" data-mt="${a}">${t(a)}</button>`).join("")}</div>
+ <h2 style="margin-top:12px">${t("foodT")}</h2>
+ <input class="inp" data-k="fn" placeholder="${t("foodName")}" value="${esc(S.fn)}">
+ <div class="row"><input class="inp" data-k="fg" type="number" inputmode="decimal" placeholder="${t("foodG")}" value="${esc(S.fg)}"><input class="inp" data-k="fc" type="number" inputmode="decimal" placeholder="${t("foodC")}" value="${esc(S.fc)}"></div>
+ <div class="row"><button class="btn p" data-savem>${t("saveMeal")}</button></div></div>
+ <div class="card"><h2>${t("actT")}</h2><div class="row">${A.map(a=>`<button class="btn ${S.act===a?"p":""}" data-a="${a}">${t(a)}</button>`).join("")}</div></div>
+ <div class="card"><h2>${t("insType")}</h2><div class="row">${["rapid","long"].map(a=>`<button class="btn ${S.it===a?"p":""}" data-it="${a}">${t(a)}</button>`).join("")}</div>
+ <input class="inp" data-k="insn" placeholder="${t("insName")}" value="${esc(S.insn)}">
+ <h2 style="margin-top:12px">${t("unitsN")}</h2><div class="row" style="align-items:center"><button class="btn" data-u="-1" aria-label="-">−</button><b style="font-size:22px;min-width:80px;text-align:center">${n(S.iu)} ${t("units")}</b><button class="btn" data-u="1" aria-label="+">+</button></div>
+ <div class="row"><button class="btn p" data-save>${t("saveDose")}</button></div>
+  ${S.msg?`<div class="ok" style="margin-top:8px">${S.msg}</div>`:""}</div>
+ <div class="card"><h2>${t("recent")}</h2>${S.ev.length?S.ev.map(e=>`<div class="sc"><span>${e.k==="m"?t(e.mt)+" · "+esc(e.f)+" · "+n(e.c)+" "+t("carbs"):t(e.t)+(e.nm?" ("+esc(e.nm)+")":"")+" · "+n(e.u)+" "+t("units")}</span><span class="mut">${clock(e.i)}</span></div>`).join(""):`<div class="mut">${t("none")}</div>`}</div>`}
+const SCP="You are a nutrition assistant. Look carefully at the photo of a food or drink product. Step 1: identify the exact product (brand, type, size) from the packaging text and appearance. Step 2: if a nutrition facts label is visible, READ the 'sugars' / 'added sugars' value and the serving size from it, and compute grams of added sugar for ONE typical serving (the whole package if it is a single-serve item). Never ignore a printed number. Step 3: if there is no readable label, estimate from the product type using typical values (e.g. 200ml boxed juice about 20g, 330ml soda about 35g, plain yogurt about 5g, chocolate bar 40g about 20g). If the photo is not a food or drink, set sugar_g to null. Reply ONLY with JSON, no markdown: {\"name\":string,\"sugar_g\":number or null,\"basis\":\"label\" or \"estimate\",\"tip\":string, one short sentence for a parent of a child at risk of type 1 diabetes}. Write name and tip in ";
+function toBlob(f,max){return new Promise(r=>{try{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>r(b||f),"image/jpeg",.85)};im.onerror=()=>r(f);im.src=u}catch(e){r(f)}})}
+function prev(f){return new Promise(r=>{try{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,500/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL("image/jpeg",.7))};im.onerror=()=>r("");im.src=u}catch(e){r("")}})}
+/* AI helper (Cloudflare Worker -> Gemini) */
+const AI_URL="https://predicare-ai.gergest300.workers.dev";
+async function aiCall(o){let r;try{r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)})}catch(e){throw{code:"x"}}if(!r.ok)throw{code:"x"};const d=await r.json();if(!d||typeof d.text!=="string")throw{code:"x"};return d.text}
+function b64(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r("");f.readAsDataURL(b)})}
+async function doScan(f){S.sc={busy:1};S.pv=await prev(f);render();
+ try{const bl=await toBlob(f,1280);const du=await b64(bl);
+  const txt=await aiCall({messages:[{role:"user",text:SCP+(S.lang==="ar"?"Arabic.":"English.")}],image:du.split(",")[1],json:true});const r=JSON.parse(txt);
+  S.sc={res:r};award(10)}catch(e){S.sc={err:e&&e.code==="na"?"errNa":"errX"}}
+ render()}
+function scan(){const P=[["p1",35],["p2",5],["p3",14]],c=S.sc||{},r=c.res;let out="";
+ if(c.busy)out=`<div class="card">${t("busy")}</div>`;
+ else if(c.err)out=`<div class="card warn">${t(c.err)}</div>`;
+ else if(r)out=r.sugar_g==null?`<div class="card">${t("notFood")}</div>`:`<div class="card"><h2>${esc(r.name)}</h2><div class="big" style="font-size:44px">${n(Math.round(r.sugar_g))}<small>${t("g")} ${t("sugar")}</small></div>
+ <div class="${r.sugar_g>12?"warn":"ok"}">${r.sugar_g>12?t("high"):t("lowv")} · ${n(Math.round(r.sugar_g/25*100))}% ${t("pct")}</div><div style="margin-top:6px">${esc(r.tip||"")}</div><div class="mut" style="margin-top:6px">${S.lang==="ar"?"⚠️ تقدير تقريبي، لا تعتمدي عليه في جرعات الأنسولين.":"⚠️ Approximate: do not rely on it for insulin doses."}</div>${r.man||r.basis==="label"?`<div class="mut" style="margin-top:6px">${S.lang==="ar"?"مقروء من جدول القيم الغذائية على العبوة":"Read from the nutrition label"}</div>`:`<div class="mut" style="margin-top:6px">${t("est")}</div>`}</div>`;
+ return`<div class="card"><h2>${t("scanT")}</h2><div class="mut">${t("scanD")}</div>
+ <div class="row"><label class="btn p">📷 ${t("openCam")}<input type="file" accept="image/*" capture="environment" id="cam" style="position:absolute;opacity:0;width:1px;height:1px"></label><label class="btn">${t("galB")}<input type="file" accept="image/*" id="gal" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></div></div>${S.pv?`<div class="card"><img src="${S.pv}" alt="" style="max-width:100%;border-radius:12px;display:block;margin:0 auto"></div>`:""}${out}
+ <div class="card"><h2>${t("manT")}</h2><input class="inp" data-k="pn" placeholder="${t("pnPh")}" value="${esc(S.pn)}"><div class="row" style="align-items:center"><input class="inp" data-k="pg" type="number" inputmode="decimal" placeholder="${t("pgPh")}" value="${esc(S.pg)}"><button class="btn p" data-chk style="margin-top:6px">${t("chk")}</button></div></div>
+ <div class="card"><h2>${t("demoT")}</h2>${P.map(x=>`<div class="sc"><div>${t(x[0])}<div class="mut">${t("sugar")}: ${n(x[1])} ${t("g")}</div></div><span class="${x[1]>12?"warn":"ok"}">${x[1]>12?t("high"):t("lowv")}</span></div>`).join("")}<div class="mut" style="margin-top:8px">${t("lim")}</div></div>`}
+function bot(){return`<div class="card"><h2>🤖 ${t("botT")}</h2><div class="mut">${t("botD")}</div></div>
+ ${S.off?`<div class="card mut">${t("botOff")}</div>`:""}<div class="card">${S.chat.length?S.chat.map(m=>`<div style="margin:8px 0;text-align:${m.r==="u"?"end":"start"}"><span style="display:inline-block;max-width:90%;padding:8px 12px;border-radius:14px;background:${m.r==="u"?"var(--acc)":"var(--bg)"};color:${m.r==="u"?"var(--on)":"var(--ink)"};white-space:pre-wrap;text-align:start">${esc(m.t)}</span></div>`).join(""):`<div class="mut">${t("botHi")}</div>`}${S.busyC?`<div class="mut">${t("busy")}</div>`:""}</div>
+ <div class="row">${["q1","q2","q3"].map(k=>`<button class="btn" data-q="${esc(t(k))}">${t(k)}</button>`).join("")}</div>
+ <div class="row" style="align-items:center"><input class="inp" id="ci" data-k="ci" placeholder="${t("botPh")}" value="${esc(S.ci)}"><button class="btn p" data-send style="margin-top:6px">${t("send")}</button></div>`}
+function localBot(q){const ar=S.lang==="ar",p=calc(),a=fc(30),b=fc(60),x=q.toLowerCase(),has=r=>r.test(x);
+ const st=ar?"السكر دلوقتي "+n(p.last)+"، والتوقع بعد نص ساعة "+n(a)+" وبعد ساعة "+n(b)+".":"Glucose is "+p.last+" now; forecast "+a+" in 30 min and "+b+" in 1 hour.";
+ if(has(/ليه|يتغير|why|change/)){const w=[];if(p.s<-3)w.push(ar?"السكر نازل في آخر القراءات":"it has been dropping lately");if(p.s>3)w.push(ar?"السكر طالع في آخر القراءات":"it has been rising lately");if(S.lastMeal)w.push(ar?"الوجبة المسجلة بترفعه":"the logged meal raises it");if(S.lastIns)w.push(ar?"الإنسولين المسجل بينزّله":"the logged insulin lowers it");if(S.act!=="rest")w.push(ar?"المجهود الحالي بينزّله":"current activity lowers it");
+  return (w.length?(ar?"الأسباب المحتملة: ":"Possible reasons: ")+w.join(ar?"، ":", ")+".":(ar?"مفيش تغيير واضح دلوقتي.":"No clear change right now."))+" "+st}
+ if(has(/نزل|هبوط|واطي|low|drop|hypo/))return(ar?"لو السكر أقل من ٨٠: قيسي تاني فورًا وتصرفي حسب خطة الدكتور (غالبًا سكر سريع زي عصير). لو الطفل نعسان أو مش بيرد، اتصلي بالإسعاف فورًا. أنا مبحددش جرعات. ":"If glucose is under 80: re-check right away and follow your doctor's plan (usually fast sugar like juice). If the child is drowsy or unresponsive, call emergency help now. I don't give doses. ")+st;
+ if(has(/ارتفع|عالي|يعلى|high|rise/))return(ar?"لو السكر عالي: اشربي مياه وكلمي الدكتور لو فضل عالي. ولو ظهر قيء أو ألم بطن أو نفس سريع، اطلبي الطبيب فورًا. ":"If glucose is high: drink water and call your doctor if it stays high. If there is vomiting, belly pain or fast breathing, get medical help right away. ")+st;
+ if(has(/نشاط|رياضة|لعب|activity|exercise|play|sport/))return(p.last<100||a<90?(ar?"السكر واطي أو قريب منه، فالأفضل نشاط خفيف بعد سناك، مع قياس قبل وبعد.":"Glucose is low or close to it, so prefer light activity after a snack, with checks before and after."):p.last>180?(ar?"السكر عالي، والمشي الخفيف ممكن يساعد. قيسي بعده.":"Glucose is high; a light walk may help. Check afterwards."):(ar?"المشي أو اللعب مناسبين دلوقتي. قيسي بعد النشاط.":"Walking or playing is fine now. Check after the activity."))+" "+st;
+ if(has(/اكل|أكل|وجبة|meal|food|eat|sugar/))return(ar?"سجّلي الوجبة في تاب التسجيل وأنا أحسب تأثيرها. الأكل الغني بالكارب زي الأرز والحلويات بيرفع السكر أكتر.":"Log the meal in the Log tab and I'll include its effect. Carb-rich food like rice and sweets raises glucose more.")+" "+st;
+ return st+" "+(ar?"اسأليني: ليه السكر بيتغير؟ أعمل إيه لو نزل؟ أو النشاط المناسب. أنا مساعد مش بديل للدكتور.":"Ask me: why is glucose changing? what if it drops? or a suitable activity. I'm a helper, not a doctor.")}
+async function sendChat(){const q=S.ci.trim();if(!q||S.busyC)return;S.chat.push({r:"u",t:q});S.ci="";S.busyC=1;S.foc=1;render();
+ try{
+  const p=calc(),ar=S.lang==="ar";
+  const ctx="Current glucose "+p.last+" mg/dL, trend "+p.s.toFixed(1)+" per 5 min. Forecast: 30m "+fc(30)+", 1h "+fc(60)+", 2h "+fc(120)+", 3h "+fc(180)+". Normal range 80-180. Age "+(S.age||"?")+", weight "+(S.wt||"?")+" kg. Activity now: "+S.act+". Planned: "+(S.plan.map(x=>x.a+" in "+x.st+"m").join(", ")||"none")+". Last insulin: "+(S.lastIns?S.lastIns.t+" "+S.lastIns.u+" units":"none")+". Last meal: "+(S.lastMeal?S.lastMeal.f+" "+S.lastMeal.c+" g carbs":"none")+".";
+  const rules="You are Predicare's friendly assistant for parents of a child with type 1 diabetes. Reply in "+(ar?"simple Egyptian Arabic":"simple English")+", warm, at most 5 short sentences. Answer ANY question the user asks, on any topic (diabetes, food, health, school, general knowledge), helpfully; use the glucose DATA below only when relevant. NEVER state an insulin dose or tell them to change a dose. For low glucose, mention following the doctor's plan, and calling emergency help if the child is drowsy or unresponsive. You are a prototype, not a doctor.\nDATA: "+ctx;
+  const h=S.chat.slice(-8);while(h.length&&h[0].r!=="u")h.shift();
+  const text=await aiCall({system:rules,messages:h.map(m=>({role:m.r==="u"?"user":"model",text:m.t}))});
+  S.chat.push({r:"b",t:text})}catch(e){S.off=1;S.chat.push({r:"b",t:localBot(q)})}
+ S.busyC=0;S.foc=1;render()}
+
+function riskCalc(){const k=S.rk,fam=k.fh==="y",rel={a:20,b:10,c:5}[k.rel]||0,cn=fam?({"1":5,"2":10,"3":15}[k.cnt]||0):0;
+ const sy=["th","ur","wl","ft"].filter(x=>k[x]==="y"),c3=["th","ur","wl"].filter(x=>k[x]==="y").length;
+ const score=Math.min(100,(fam?15+rel+cn:0)+c3*20+(k.ft==="y"?10:0));
+ const lvl=(sy.length>=3||c3>=2)?"urgent":sy.length>=1?"soon":"prev";return{score,lvl,fam,sy:sy.length,k}}
+function risk(){const k=S.rk,ar=S.lang==="ar";
+ const yn=(key,q)=>`<div style="margin:10px 0"><div>${q}</div><div class="row"><button class="btn ${k[key]==="y"?"p":""}" data-rk="${key}:y">${L2("نعم","Yes")}</button><button class="btn ${k[key]==="n"?"p":""}" data-rk="${key}:n">${L2("لا","No")}</button></div></div>`;
+ const ch=(key,q,o)=>`<div style="margin:10px 0"><div>${q}</div><div class="row">${o.map(x=>`<button class="btn ${k[key]===x[0]?"p":""}" data-rk="${key}:${x[0]}">${x[1]}</button>`).join("")}</div></div>`;
+ const r=riskCalc(),col=r.lvl==="urgent"?"var(--r)":r.lvl==="soon"?"var(--a)":"var(--g)";
+ const tx={urgent:L2("اطلبي تقييمًا طبيًا عاجلًا: الأعراض المسجلة مقلقة.","Seek an urgent medical evaluation: the recorded symptoms are concerning."),soon:L2("اطلبي تقييمًا طبيًا قريبًا لمناقشة الأعراض المسجلة.","Request a medical evaluation soon to discuss the recorded symptoms."),prev:L2("ناقشي الفحص الوقائي مع الطبيب في الزيارة القادمة.","Discuss preventive screening with your doctor at the next visit.")}[r.lvl];
+ const ready=k.fh&&k.th&&k.ur&&k.wl&&k.ft&&(k.fh==="n"||(k.rel&&k.cnt));
+ return`<div class="card"><h2>🩺 ${L2("توقّع احتمال الإصابة بالسكري النوع الأول","Type 1 diabetes risk prediction")}</h2><div class="mut">${L2("أجيبي عن الأسئلة التالية وسيعرض التطبيق عوامل الخطورة والتوجيه المناسب.","Answer the questions and the app shows risk factors and suitable guidance.")}</div></div>
+ <div class="card"><h2>1. ${L2("التاريخ العائلي","Family history")}</h2>${yn("fh",L2("هل يوجد تاريخ عائلي للسكري النوع الأول؟","Is there a family history of type 1 diabetes?"))}
+ ${k.fh==="y"?ch("rel",L2("ما درجة قرابة المصابين بالطفل؟","How closely related are affected relatives?"),[["a",L2("أب/أم/أخ/أخت","Parent/sibling")],["b",L2("جد/عم/خال","Grandparent/aunt/uncle")],["c",L2("قرابة أبعد","Distant")]])+ch("cnt",L2("كم عدد الأقارب المصابين؟","How many affected relatives?"),[["1","1"],["2","2"],["3",L2("٣ أو أكثر","3+")]]):""}</div>
+ <div class="card"><h2>2. ${L2("الأعراض","Symptoms")}</h2>${yn("th",L2("هل يعاني الطفل من عطش زائد؟","Excessive thirst?"))}${yn("ur",L2("هل يتبول بصورة متكررة؟","Frequent urination?"))}${yn("wl",L2("هل فقد وزنًا دون سبب واضح؟","Unexplained weight loss?"))}${yn("ft",L2("هل يعاني من تعب غير معتاد؟","Unusual fatigue?"))}
+ <button class="btn p" data-rkgo style="width:100%;margin-top:6px;${ready?"":"opacity:.45;pointer-events:none"}">${L2("اعرض النتيجة","Show result")}</button></div>
+ ${k.done&&ready?`<div class="card" style="border:2px solid ${col}"><h2>3. ${L2("نتيجة التقييم","Assessment result")}</h2><div class="big" style="color:${col}">${n(r.score)}<small>/100 ${L2("مؤشر الخطورة","risk score")}</small></div>${bar(r.score,100,col)}
+ <div style="margin:8px 0"><b>${L2("عوامل الخطورة والأعراض المسجلة","Recorded risk factors and symptoms")}</b><div class="mut">${r.fam?L2("تاريخ عائلي: نعم · القرابة: ","Family history: yes · relation: ")+({a:L2("الدرجة الأولى","first-degree"),b:L2("الدرجة الثانية","second-degree"),c:L2("أبعد","distant")}[k.rel])+" · "+L2("عدد المصابين: ","affected: ")+n(k.cnt):L2("لا يوجد تاريخ عائلي","No family history")}<br>${L2("الأعراض المسجلة: ","Symptoms recorded: ")}${n(r.sy)}/${n(4)}</div></div>
+ <div class="badge" style="color:${col}"><span class="dot" style="background:${col}"></span>${tx}</div>
+ <div class="mut" style="margin-top:8px">${L2("هذا مؤشر فرز أولي وليس تشخيصًا. الأعراض الطارئة (قيء، ألم بطن، تنفس سريع، نعاس شديد) تستدعي الذهاب للطوارئ فورًا.","This is an initial screening indicator, not a diagnosis. Emergency signs (vomiting, belly pain, fast breathing, severe drowsiness) need emergency care immediately.")}</div></div>`:""}`}
+function care(){return`<div class="card" style="background:linear-gradient(135deg,#e3f0fb,#fdf3d0,#fbe3ea);color:#12303b;border:0">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:20px;margin:0">${t("heroT")}</h2><button data-lion style="font-size:30px;background:#fff;border:0;border-radius:50%;width:50px;height:50px" aria-label="🦁">🦁</button></div>
+ <div style="margin:6px 0 10px">${t("heroD")}</div>
+ <div style="background:#fff;border-radius:14px;padding:10px;text-align:center"><div style="font-size:13px">${t("dayPts")} · ${t("lvl")} ${n(Math.floor(S.pts/100)+1)}</div><div style="font-size:34px;font-weight:800;color:#6a3fc9">⭐ ${n(S.pts)}</div>${bar(S.pts%100,100,"#2e9e8a")}</div>
+ <div class="row">${[["inr",5,"🟢","bdg1"],["plan",3,"🗓️","bdg2"],["logs",3,"📝","bdg3"]].map(b=>`<span class="pill" style="color:#12303b;background:#fff;opacity:${(S.st[b[0]]||0)>=b[1]?1:.45}">${b[2]} ${t(b[3])}</span>`).join("")}</div></div>
+ <div class="card"><h2>${t("chalT")}</h2><div class="mut">${t("chalD")}</div><button class="btn p" data-tab="log" style="width:100%;margin-top:10px;background:var(--g);border-color:var(--g)">${t("chalB")}</button></div>
+ <div class="card"><h2>${t("moodT")}</h2><div class="row" style="justify-content:space-between;flex-wrap:nowrap">${[["m1","😊"],["m2","💪"],["m3","😐"],["m4","❤️"]].map(m=>`<button class="btn" data-mood="${m[0]}" style="font-size:32px;flex:1;padding:10px 0;${S.mood===m[0]?"outline:3px solid var(--g)":""}" aria-label="${m[1]}">${m[1]}</button>`).join("")}</div></div>
+ <div class="card"><h2>${t("wpT")}</h2><div class="row"><button class="btn" data-wat>💧 ${t("addWater")}</button><button class="btn" data-ply>🏃 ${t("addPlay")}</button></div>
+ <div class="mut" style="margin-top:8px">💧 ${n(S.water)}/8</div>${bar(S.water,8,"#4a90d9")}<div class="mut">🏃 ${n(S.play)}/60 ${t("min")}</div>${bar(S.play,60,"var(--g)")}</div>
+ <div class="card"><h2>${t("profT")}</h2><div class="row"><input class="inp" data-k="age" type="number" inputmode="numeric" placeholder="${t("age")}" value="${esc(S.age)}"><input class="inp" data-k="wt" type="number" inputmode="decimal" placeholder="${t("wt")}" value="${esc(S.wt)}"></div></div>
+  <div class="card"><h2>${t("data")}</h2><div class="row">${t("d").map(x=>`<span class="pill">${x}</span>`).join("")}</div></div>`}
+function about(){const ar=S.lang==="ar";
+ const B=(h,items)=>`<div class="card"><h2>${h}</h2>${items.map(x=>`<div class="st s1">${x}</div>`).join("")}</div>`;
+ return `<div class="card"><h2>${ar?"عن المشروع":"About the project"}</h2><div>${ar?"Predicare نموذج أولي (Prototype) لتطبيق موبايل بيساعد الأهل والأطفال المعرّضين لسكر النوع الأول على التنبّه لانخفاض أو ارتفاع السكر قبل ما يحصل، ويشجّع الطفل على العادات الصحية بشكل ممتع.":"Predicare is a mobile app prototype that helps families of children at risk of type 1 diabetes spot low or high glucose before it happens, and encourages healthy habits in a fun way."}</div></div>
+ ${B(ar?"🛠️ اتعمل إزاي؟":"🛠️ How was it built?",ar?["صفحة ويب واحدة بـ HTML وCSS وJavaScript عادي، بتشتغل على الموبايل زي التطبيق.","التصميم بيدعم العربي والإنجليزي (من اليمين لليسار)، والوضع الفاتح والداكن.","تحليل صور الأكل بيستخدم موديل ذكاء اصطناعي بيشوف الصورة."]:["A single web page built with plain HTML, CSS and JavaScript that works like a mobile app.","Supports Arabic and English (right-to-left) and light and dark modes.","Food photo analysis uses an AI model that can see images."])}
+ ${B(ar?"📈 التوقع بيشتغل إزاي؟":"📈 How does the prediction work?",ar?["الحساس بيقيس السكر لحظيًا (قراءة كل دقيقة)، والشاشة بتتحدث لوحدها.","بيحسب معدل التغيّر: السكر بيطلع ولا بينزل وبسرعة قد إيه.","بيتوقع السكر بعد دقيقة وبعد ساعة، ويحسب أثر الوجبة والإنسولين والنشاط حسب الوقت اللي عدّى عليهم، ويقارن بالمدى الطبيعي ٨٠–١٨٠.","لو التوقع هيطلع برا المدى، بيظهر تنبيه بلون أصفر أو أحمر قبل الأزمة.","كل ٣–٤ ساعات (مثلًا وقت المدرسة) التطبيق بيطلب تحديث الوجبة والإنسولين والنشاط وقياس السكر، ولو اتأخر بتقل ثقة التوقع."]:["The sensor measures glucose live (a reading every minute) and the screen updates by itself.","It calculates the rate of change: rising or falling, and how fast.","It forecasts glucose in 1 minute and in 1 hour, accounts for meal, insulin and activity based on how long ago they happened, and compares with the normal range of 80–180.","If the forecast leaves the range, an amber or red alert shows before the problem.","Every 3–4 hours (for example when the child is at school) the app asks for a meal, insulin, activity and glucose update; if it is late, forecast confidence drops."])}
+ ${B(ar?"🍎 مسح الأكل":"🍎 Food scanning",ar?["تصوّري المنتج، والذكاء الاصطناعي يتعرّف عليه ويقرأ السكر من جدول القيم الغذائية لو ظاهر.","لو مفيش جدول، بيقدّر السكر المضاف من نوع المنتج.","بيقارن النتيجة بالحد اليومي المقترح للطفل (حوالي ٢٥ جم)."]:["Photograph a product; the AI identifies it and reads sugar from the nutrition label when visible.","With no label, it estimates added sugar from the product type.","The result is compared with the suggested daily limit for a child (about 25 g)."])}
+ ${B(ar?"🎮 جانب الطفل":"🎮 The child's side",ar?["البطل «سكرون» والنقاط والمستويات والشارات لتشجيع الطفل.","تتبّع الماء واللعب، وتسجيل الحالة المزاجية، وردود لطيفة."]:["The hero 'Sukkaron', points, levels and badges to motivate the child.","Water and play tracking, mood check-in and kind replies."])}
+ <div class="card"><h2>⚠️ ${ar?"حدود النموذج (مهم نقولها بصراحة)":"Limits (important to state honestly)"}</h2><div class="mut">${ar?"القراءات في العرض دي محاكاة مش من جهاز حقيقي. التوقع حاليًا بيعتمد على اتجاه القراءات مش على موديل متدرّب ببيانات مرضى. التطبيق ما بيحددش جرعات إنسولين وما بيغنيش عن الطبيب.":"Readings in this demo are simulated, not from a real device. The forecast currently follows the trend of recent readings rather than a model trained on patient data. The app does not set insulin doses and does not replace a doctor."}</div></div>
+ <div class="card"><h2>🚀 ${ar?"الخطوات الجاية":"Next steps"}</h2><div>${ar?"ربط جهاز قياس مستمر حقيقي، وتدريب موديل على بيانات سكر حقيقية بموافقة طبية، واختبار التطبيق مع أطفال وأهالي وأطباء.":"Connect a real continuous glucose monitor, train a model on real glucose data with medical approval, and test with children, parents and doctors."}</div></div>`}
+function render(){const d=document.documentElement;d.lang=S.lang;d.dir=S.lang==="ar"?"rtl":"ltr";
+ const tabs=["home","log","scan","risk","about"];const sec=({bot:"a",care:"h"})[S.tab]||"p";const SB=[["p","الأهالي","Parents","🛡️","#2563eb"],["a","المستشار AI","AI Advisor","🤖","#7c3aed"],["h","الأبطال","Heroes","✨","#059669"]];
+ document.getElementById("app").innerHTML=`${S.tip?`<div class="toast">${S.tip}</div>`:""}<div class="top"><div style="display:flex;align-items:center;gap:10px"><img src="data:image/jpeg;base64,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" alt="Predicare" data-logo width="44" height="44" style="border-radius:12px;cursor:pointer"><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h1>PREDICARE <span style="color:var(--acc)">M&amp;E</span></h1><span class="pill" style="font-size:11px;padding:0 8px;color:var(--acc)">AI Platform</span></div><div class="mut" style="font-size:12px;line-height:1.3">${L2("منصة التنبؤ بالسكري وإدارته الذكية للأطفال والعائلات","Smart diabetes prediction &amp; management for kids and families")}</div></div></div><button class="pill" data-lang>${t("lang")}</button></div><div class="secs">${SB.map(b=>`<button data-sec="${b[0]}" class="sec${sec===b[0]?" on":""}" style="--c:${b[4]}">${b[3]} ${L2(b[1],b[2])}</button>`).join("")}</div>${{home,log,scan,risk,bot,care,about}[S.tab]()}<div class="dis">${t("dis")}</div>
+ ${sec==="p"?`<nav><div>${tabs.map(k=>`<button data-tab="${k}" class="${S.tab===k?"on":""}">${k==="about"?(S.lang==="ar"?"عن المشروع":"About"):k==="risk"?L2("الفحص","Risk"):t(k)}</button>`).join("")}</div></nav>`:""}`;
+ clearTimeout(window._tt);if(S.tip)window._tt=setTimeout(()=>{S.tip="";const el=document.querySelector(".toast");if(el)el.remove()},4500);
+ if(S.foc){S.foc=0;const ci=document.getElementById("ci");if(ci){ci.focus();window.scrollTo(0,document.body.scrollHeight)}}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-logo]")){S.tip=cute();render();return}
+ const b=e.target.closest("button");if(!b)return;
+ if(["l","save","savem","meas","a","addplan","delplan","reset","m","skip"].some(k=>b.dataset[k]!==undefined))S.sn=null;
+ if(b.dataset.lang!==undefined)S.lang=S.lang==="ar"?"en":"ar";
+ else if(b.dataset.sec){S.tab=b.dataset.sec==="a"?"bot":b.dataset.sec==="h"?"care":(S.ptab||"home");S.msg=""}
+ else if(b.dataset.tab){S.tab=b.dataset.tab;if(S.tab!=="bot"&&S.tab!=="care")S.ptab=S.tab;S.msg=""}
+ else if(b.dataset.m){S.mode=b.dataset.m;pushR(nextR(S.mode));{const p0=calc();if(p0.c==="green")award(3,"inr")}}
+ else if(b.dataset.chh){S.chH=+b.dataset.chh}
+ else if(b.dataset.live!==undefined){S.live=S.live?0:1}
+ else if(b.dataset.skip!==undefined){for(let i=0;i<60;i++){pushR(nextR(S.mode));chk()}}
+ else if(b.dataset.reset!==undefined){S.r=[128,126,129,127,128,126];S.tm=5;S.li=5;S.ntf=0;S.mode="s";S.ev=[];S.alerts=[];S.act="rest";S.lastIns=null;S.lastMeal=null;S.plan=[]}
+ else if(b.dataset.l){S.ev.unshift({k:b.dataset.l,i:S.tm});S.msg=t("logged")}
+ else if(b.dataset.pa){S.pa=b.dataset.pa}
+ else if(b.dataset.ps){S.ps=+b.dataset.ps}
+ else if(b.dataset.addplan!==undefined){S.plan.push({a:S.pa,st:S.ps,t0:S.tm});S.li=S.tm;S.ntf=0;award(5,"plan")}
+ else if(b.dataset.delplan){S.plan.splice(+b.dataset.delplan,1)}
+ else if(b.dataset.send!==undefined){sendChat();return}
+ else if(b.dataset.q){S.ci=b.dataset.q;sendChat();return}
+ else if(b.dataset.lion!==undefined){S.tip=cute()}
+ else if(b.dataset.mood){const f=!S.mood;S.mood=b.dataset.mood;if(f)S.pts+=5;S.tip=t(S.mood+"m")}
+ else if(b.dataset.wat!==undefined){S.water++;award(2)}
+ else if(b.dataset.ply!==undefined){S.play+=10;award(3)}
+ else if(b.dataset.chk!==undefined){const g=parseFloat(S.pg);if(S.pn.trim()&&g>=0){S.sc={res:{name:S.pn.trim(),sugar_g:g,man:1,tip:t(g>12?"tipHi":"tipOk")}};S.pn=S.pg="";award(10)}}
+ else if(b.dataset.rk){const [k,v]=b.dataset.rk.split(":");S.rk[k]=v;S.rk.done=0}
+ else if(b.dataset.rkgo!==undefined){S.rk.done=1;award(15,"risk")}
+ else if(b.dataset.mt){S.mt=b.dataset.mt}
+ else if(b.dataset.fd){S.fd=b.dataset.fd}
+ else if(b.dataset.savem!==undefined){const g=parseFloat(S.fg)||0,c0=parseFloat(S.fc),c=isNaN(c0)?Math.round(g*.3):c0;
+  if(!S.fn.trim())S.msg=t("needFood");else{const e={k:"m",mt:S.mt,f:S.fn.trim(),g,c,i:S.tm};S.ev.unshift(e);S.lastMeal=e;S.li=S.tm;S.ntf=0;S.fn=S.fg=S.fc="";S.msg=t("logged");award(20,"logs")}}
+ else if(b.dataset.meas!==undefined){const v=parseFloat(S.bg);if(v>=20&&v<=600){pushR(Math.round(v));S.li=S.tm;S.ntf=0;S.bg="";S.msg=t("logged");award(5,"logs")}else S.msg=t("measBad")}
+ else if(b.dataset.a){S.act=b.dataset.a;S.li=S.tm;S.ntf=0;S.msg=t("logged")}
+ else if(b.dataset.it){S.it=b.dataset.it}
+ else if(b.dataset.u){S.iu=Math.max(1,Math.min(30,S.iu+ +b.dataset.u))}
+ else if(b.dataset.save!==undefined){const e={k:"i",t:S.it,u:S.iu,nm:S.insn.trim(),i:S.tm};S.ev.unshift(e);S.lastIns=e;S.li=S.tm;S.ntf=0;S.msg=t("logged");award(10,"logs")}
+ chk();render()});
+document.addEventListener("change",e=>{if((e.target.id==="cam"||e.target.id==="gal")&&e.target.files[0])doScan(e.target.files[0])});
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S[k]=e.target.value;if(k==="wt")S.sn=null}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ci")sendChat()});
+render();
+setInterval(()=>{if(!S.live)return;pushR(nextR(S.mode));chk();
+ if(stale()>=S.chH*60&&!S.ntf){S.ntf=1;S.tip=L2("⏰ وقت تحديث معلومات الطفل (وجبة / إنسولين / نشاط / قياس)","⏰ Time to update the child's info (meal / insulin / activity / reading)");render();return}
+ if(S.tab==="home"){const a=document.getElementById("lv1"),b=document.getElementById("lv2");if(a)a.innerHTML=lv1();if(b)b.innerHTML=lv2()}},2000);
+</script>
+</body>
+</html>
